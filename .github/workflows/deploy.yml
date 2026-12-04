@@ -1,9 +1,10 @@
-name: Deploy MyST Book
+name: Deploy Web Textbook
 
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,14 +29,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
           
-      - name: Install MyST MD
-        run: npm install -g mystmd
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Build MyST Site
+      - name: Build multilingual site (ko / en / zh)
         env:
           BASE_URL: /Cosmetic-Marketing/
-        run: myst build --html
+        run: npm run build
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
