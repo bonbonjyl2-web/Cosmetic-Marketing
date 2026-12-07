@@ -5,9 +5,9 @@
   "description": "화장품 마케팅 다국어(한국어·English·中文) 웹 교재",
   "type": "module",
   "scripts": {
-    "build": "node src/build.mjs",
+    "build": "node src/build.mjs && BOOK=beauty-product-marketing node src/build.mjs",
     "serve": "node src/serve.mjs",
-    "dev": "node src/build.mjs && node src/serve.mjs"
+    "dev": "npm run build && node src/serve.mjs"
   },
   "dependencies": {
     "marked": "^18.0.0"

@@ -1,14 +1,17 @@
 // 다국어 웹 교재 정적 사이트 빌더
 // content/<lang>/*.md  →  _build/html/<lang>/<slug>/index.html
+// BOOK=<폴더명> 으로 실행하면 books/<폴더명>/ 의 교재를 _build/html/<폴더명>/ 에 빌드한다.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = path.join(ROOT, "_build", "html");
-const config = JSON.parse(fs.readFileSync(path.join(ROOT, "site.config.json"), "utf8"));
-const BASE = (process.env.BASE_URL || config.basePath || "/").replace(/\/?$/, "/");
+const BOOK = (process.env.BOOK || "").replace(/[^\w-]/g, "");
+const BOOK_ROOT = BOOK ? path.join(ROOT, "books", BOOK) : ROOT;
+const OUT = path.join(ROOT, "_build", "html", BOOK);
+const config = JSON.parse(fs.readFileSync(path.join(BOOK_ROOT, "site.config.json"), "utf8"));
+const BASE = (process.env.BASE_URL || config.basePath || "/").replace(/\/?$/, "/") + (BOOK ? BOOK + "/" : "");
 const DEFAULT = config.defaultLang;
 const ASSET_VERSION = Date.now().toString(36);
 
@@ -353,7 +356,7 @@ function write(rel, content) {
   fs.writeFileSync(file, content);
 }
 
-const WEEK_PREFIX = /^\s*(?:\d+\s*주차|week\s*\d+\s*[:.\-–—]?|第\s*\d+\s*周)\s*/i;
+const WEEK_PREFIX = /^\s*(?:\d+\s*(?:주차|회차)|week\s*\d+\s*[:.\-–—]?|session\s*\d+\s*[:.\-–—]?|第\s*\d+\s*(?:周|次课))\s*/i;
 
 function build() {
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -363,10 +366,10 @@ function build() {
   for (const L of config.languages) {
     const pages = [];
     for (const ch of config.chapters) {
-      let file = path.join(ROOT, "content", L.code, `${ch.slug}.md`);
+      let file = path.join(BOOK_ROOT, "content", L.code, `${ch.slug}.md`);
       let fallback = false, renderLang = L.code;
       if (!fs.existsSync(file)) {
-        file = path.join(ROOT, "content", DEFAULT, `${ch.slug}.md`);
+        file = path.join(BOOK_ROOT, "content", DEFAULT, `${ch.slug}.md`);
         fallback = true;
         renderLang = DEFAULT;
       }
@@ -390,7 +393,7 @@ function build() {
 
     pages.forEach((page, idx) => write(`${L.code}/${page.slug}/index.html`, chapterPage({ L, page, pages, idx })));
 
-    const introFile = path.join(ROOT, "content", L.code, "index.md");
+    const introFile = path.join(BOOK_ROOT, "content", L.code, "index.md");
     const intro = fs.existsSync(introFile) ? render(fs.readFileSync(introFile, "utf8"), L.code).html.replace(/<!--[\s\S]*?-->/g, "").trim() : "";
     write(`${L.code}/index.html`, homePage({ L, pages, intro }));
 
@@ -419,8 +422,10 @@ location.replace("${BASE}"+l+"/");})();</script>
 <noscript><meta http-equiv="refresh" content="0; url=${url(DEFAULT)}"></noscript></head>
 <body>${config.languages.map((l) => `<a href="${url(l.code)}">${esc(l.label)}</a>`).join(" · ")}</body></html>`
   );
-  write("404.html", fs.readFileSync(path.join(OUT, "index.html"), "utf8"));
-  write(".nojekyll", "");
+  if (!BOOK) {
+    write("404.html", fs.readFileSync(path.join(OUT, "index.html"), "utf8"));
+    write(".nojekyll", "");
+  }
 
   console.log(`Built → ${path.relative(ROOT, OUT)} (base ${BASE})`);
   report.forEach((r) => console.log("  " + r));
