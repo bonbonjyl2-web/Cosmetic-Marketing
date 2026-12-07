@@ -14,6 +14,15 @@ Markdown 원고를 다국어 정적 웹사이트로 빌드하여 GitHub Pages에
 | `assets/` | 디자인(CSS)·인터랙션(JS)·파비콘 |
 | `src/build.mjs` | 빌드 스크립트 → `_build/html/` |
 
+## 다른 과목 교재 추가 (books/)
+
+`books/<폴더명>/` 에 `site.config.json` 과 `content/<언어>/` 원고를 두면 별도 교재로 빌드되어 `https://bonbonjyl2-web.github.io/Cosmetic-Marketing/<폴더명>/` 에 배포된다. 새 폴더를 만들면 `package.json` 의 `build` 스크립트에 `&& BOOK=<폴더명> node src/build.mjs` 를 추가한다.
+
+| 폴더 | 과목 | 주소 |
+| --- | --- | --- |
+| (루트) | 화장품 마케팅 | `/Cosmetic-Marketing/` |
+| `books/beauty-product-marketing/` | 뷰티상품 마케팅 (회차 파일명 `session01.md` ~ `session10.md`, 한국어·中文) | `/Cosmetic-Marketing/beauty-product-marketing/` |
+
 ## 원고 작성 규칙
 
 1. 세 언어의 파일명은 동일하게 유지한다(예: `content/ko/week05.md` ↔ `content/en/week05.md` ↔ `content/zh/week05.md`).
